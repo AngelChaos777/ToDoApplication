@@ -16,12 +16,12 @@
                 </Frame>
             </HorizontalStackLayout>
 
-            <Label Text="User Name" FontSize="18" HorizontalOptions="Center" TextColor="{StaticResource Black}" />
+            <Label x:Name="UserNameLabel" Text="User Name" FontSize="18" HorizontalOptions="Center" TextColor="{StaticResource Black}" />
 
             <Frame CornerRadius="8" Padding="12" BackgroundColor="{StaticResource White}" HasShadow="True">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="Account" FontAttributes="Bold" TextColor="{StaticResource Black}" />
-                    <Label Text="Email: user@example.com" FontSize="12" TextColor="{StaticResource Gray600}" />
+                    <Label x:Name="UserEmailLabel" Text="Email: user@example.com" FontSize="12" TextColor="{StaticResource Gray600}" />
                 </VerticalStackLayout>
             </Frame>
 

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using ToDoApplication.Services;
 
 namespace ToDoApplication.Pages;
 
@@ -13,9 +9,22 @@ public partial class ProfilePage : ContentPage
         InitializeComponent();
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        if (UserSession.CurrentUser != null)
+        {
+            UserNameLabel.Text = UserSession.CurrentUser.FullName;
+            UserEmailLabel.Text = $"Email: {UserSession.CurrentUser.email}";
+        }
+    }
+
     private void OnLogoutClicked(object sender, EventArgs e)
     {
-        // Return to sign-in page by setting MainPage to a NavigationPage with SignInPage
-        Application.Current.MainPage = new NavigationPage(new SignInPage());
+        UserSession.Clear();
+        TaskStore.Tasks.Clear();
+
+        Application.Current!.MainPage = new NavigationPage(new SignInPage());
     }
 }

@@ -21,18 +21,22 @@ public partial class CompletedPage : ContentPage
         RefreshCompleted();
         completedList.ItemsSource = _completedTasks;
 
-        // Subscribe to collection changes to keep completed list up-to-date
         _allTasks.CollectionChanged += AllTasks_CollectionChanged;
 
-        // Subscribe to PropertyChanged on existing items so status changes update the view
         foreach (var t in _allTasks)
             t.PropertyChanged += Item_PropertyChanged;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        RefreshCompleted();
     }
 
     void RefreshCompleted()
     {
         _completedTasks.Clear();
-        foreach (var t in _allTasks.Where(x => x.status == "completed"))
+        foreach (var t in _allTasks.Where(x => x.status == "inactive"))
             _completedTasks.Add(t);
     }
 
@@ -56,7 +60,6 @@ public partial class CompletedPage : ContentPage
     {
         if (e.PropertyName == nameof(ToDoApplication.Models.ToDoClass.status) || e.PropertyName == nameof(ToDoApplication.Models.ToDoClass.IsCompleted) || string.IsNullOrEmpty(e.PropertyName))
         {
-            // status changed; refresh completed list on UI thread
             MainThread.BeginInvokeOnMainThread(() => RefreshCompleted());
         }
     }
@@ -69,12 +72,21 @@ public partial class CompletedPage : ContentPage
         }
     }
 
-    private void OnUncompleteClicked(object sender, EventArgs e)
+    private async void OnUncompleteClicked(object sender, EventArgs e)
     {
         if (sender is MenuItem mi && mi.CommandParameter is ToDoApplication.Models.ToDoClass item)
         {
-            item.status = "todo";
-            RefreshCompleted();
+            var apiService = new ToDoApplication.Services.ApiService();
+            var (success, message) = await apiService.ChangeStatusAsync(item.item_id, "active");
+            if (success)
+            {
+                item.status = "active";
+                RefreshCompleted();
+            }
+            else
+            {
+                await DisplayAlert("Error", message, "OK");
+            }
         }
     }
 
@@ -82,14 +94,22 @@ public partial class CompletedPage : ContentPage
     {
         if (sender is MenuItem mi && mi.CommandParameter is ToDoApplication.Models.ToDoClass item)
         {
-            // confirm before deleting
             MainThread.BeginInvokeOnMainThread(async () =>
             {
                 var ok = await DisplayAlert("Confirm Delete", "Delete this task?", "Delete", "Cancel");
                 if (ok)
                 {
-                    _allTasks.Remove(item);
-                    RefreshCompleted();
+                    var apiService = new ToDoApplication.Services.ApiService();
+                    var (success, message) = await apiService.DeleteTaskAsync(item.item_id);
+                    if (success)
+                    {
+                        _allTasks.Remove(item);
+                        RefreshCompleted();
+                    }
+                    else
+                    {
+                        await DisplayAlert("Error", message, "OK");
+                    }
                 }
             });
         }

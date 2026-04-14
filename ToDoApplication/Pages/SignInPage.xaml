@@ -16,10 +16,10 @@
 
         <Frame Grid.Row="1" Padding="20" CornerRadius="12" HasShadow="True" BackgroundColor="{StaticResource White}">
             <VerticalStackLayout Spacing="12">
-                <Entry Placeholder="Email" Keyboard="Email" TextColor="{StaticResource Black}" PlaceholderColor="{StaticResource Gray400}" />
-                <Entry Placeholder="Password" IsPassword="True" TextColor="{StaticResource Black}" PlaceholderColor="{StaticResource Gray400}" />
+                <Entry x:Name="EmailEntry" Placeholder="Email" Keyboard="Email" TextColor="{StaticResource Black}" PlaceholderColor="{StaticResource Gray400}" />
+                <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True" TextColor="{StaticResource Black}" PlaceholderColor="{StaticResource Gray400}" />
 
-                <Button Text="Sign In" Clicked="OnSignInClicked" BackgroundColor="{StaticResource Primary}" TextColor="White" />
+                <Button x:Name="SignInButton" Text="Sign In" Clicked="OnSignInClicked" BackgroundColor="{StaticResource Primary}" TextColor="White" />
 
                 <HorizontalStackLayout HorizontalOptions="Center">
                     <Label Text="Don't have an account?" VerticalOptions="Center" TextColor="{StaticResource Gray600}" />

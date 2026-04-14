@@ -29,22 +29,31 @@
                             </SwipeView.RightItems>
                             <Frame CornerRadius="8" Padding="10" Margin="4" HasShadow="True" BackgroundColor="{StaticResource White}">
                                 <Grid ColumnDefinitions="Auto, *, Auto">
-                                <CheckBox IsChecked="{Binding IsCompleted, Mode=TwoWay}" 
-                                  VerticalOptions="Center" 
-                                  InputTransparent="True"/>     
+                                <CheckBox IsChecked="{Binding IsCompleted, Mode=TwoWay}"
+                                          VerticalOptions="Center"
+                                          CheckedChanged="OnCheckBoxCheckedChanged"/>
                                 <VerticalStackLayout Grid.Column="1" Spacing="2">
                                         <Label Text="{Binding item_name}" FontAttributes="Bold" FontSize="16" TextColor="{StaticResource Black}" />
                                         <Label Text="{Binding item_description}" FontSize="12" TextColor="{StaticResource Gray500}" />
                                 </VerticalStackLayout>
                                 <Button Grid.Column="2"
-                                        Text="{Binding isStarred, Converter={StaticResource StarConverter}}"
+                                        Text="☆"
                                         FontSize="20"
                                         BackgroundColor="Transparent"
                                         TextColor="Orange"
                                         WidthRequest="44"
                                         HeightRequest="44"
                                         Clicked="OnStarClicked"
-                                        BindingContext="{Binding .}"/>          
+                                        BindingContext="{Binding .}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding isStarred}" Value="True">
+                                            <Setter Property="Text" Value="★" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Button" Binding="{Binding isStarred}" Value="False">
+                                            <Setter Property="Text" Value="☆" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
                             </Grid> 
                             </Frame>
                     </SwipeView>

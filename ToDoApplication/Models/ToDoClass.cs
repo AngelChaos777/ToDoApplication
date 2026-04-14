@@ -1,74 +1,57 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace ToDoApplication.Models
+namespace ToDoApplication.Models;
+
+public class ToDoClass : INotifyPropertyChanged
 {
-    public class ToDoClass : INotifyPropertyChanged
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void OnPropertyChanged([CallerMemberName] string? name = null)
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+    public int item_id { get; set; }
+    public int user_id { get; set; }
+
+    private string _item_name = "";
+    public string item_name
     {
-        int _item_id;
-        string _item_name;
-        string _item_description;
-        string _status;
-        bool _isStarred;
-        int _user_id;
+        get => _item_name;
+        set { if (_item_name != value) { _item_name = value; OnPropertyChanged(); } }
+    }
 
-        public int item_id
-        {
-            get { return _item_id; }
-            set { _item_id = value; OnPropertyChanged(); }
-        }
+    private string _item_description = "";
+    public string item_description
+    {
+        get => _item_description;
+        set { if (_item_description != value) { _item_description = value; OnPropertyChanged(); } }
+    }
 
-        public string item_name
+    private string _status = "active";
+    public string status
+    {
+        get => _status;
+        set
         {
-            get { return _item_name; }
-            set { _item_name = value; OnPropertyChanged(); }
-        }
-
-        public string item_description
-        {
-            get { return _item_description; }
-            set { _item_description = value; OnPropertyChanged(); }
-        }
-
-        public string status
-        {
-            get { return _status; }
-            set { _status = value; OnPropertyChanged(); }
-        }
-
-        // Helper boolean property for UI binding
-        public bool IsCompleted
-        {
-            get => string.Equals(_status, "completed", StringComparison.OrdinalIgnoreCase);
-            set
+            if (_status != value)
             {
-                var newStatus = value ? "completed" : "todo";
-                if (_status != newStatus)
-                {
-                    _status = newStatus;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(IsCompleted));
-                }
+                _status = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsCompleted));
             }
         }
-        public bool isStarred
-        {
-            get { return _isStarred; }
-            set { _isStarred = value; OnPropertyChanged(); }
-        }
-        public int user_id
-        {
-            get { return _user_id; }
-            set { _user_id = value; OnPropertyChanged(); }
-        }
+    }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
+    private bool _isStarred;
+    public bool isStarred
+    {
+        get => _isStarred;
+        set { if (_isStarred != value) { _isStarred = value; OnPropertyChanged(); } }
+    }
 
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = "")
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
+    public bool IsCompleted
+    {
+        get => status == "inactive";
+        set => status = value ? "inactive" : "active";
     }
 }

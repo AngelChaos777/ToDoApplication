@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using ToDoApplication.Services;
 
 namespace ToDoApplication.Pages;
 
 public partial class SignInPage : ContentPage
 {
+    private readonly ApiService _apiService = new ApiService();
+
     public SignInPage()
     {
         InitializeComponent();
@@ -15,8 +13,38 @@ public partial class SignInPage : ContentPage
 
     private async void OnSignInClicked(object sender, EventArgs e)
     {
-        // Replace the app's MainPage with the Shell so the bottom tab bar becomes visible
-        Application.Current.MainPage = new AppShell();
+        var email = EmailEntry.Text?.Trim();
+        var password = PasswordEntry.Text?.Trim();
+
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            await DisplayAlert("Error", "Please enter your email and password.", "OK");
+            return;
+        }
+
+        SignInButton.IsEnabled = false;
+        SignInButton.Text = "Signing in...";
+
+        try
+        {
+            var (success, user, message) = await _apiService.SignInAsync(email, password);
+
+            if (success && user != null)
+            {
+                UserSession.CurrentUser = user;
+
+                Application.Current!.MainPage = new AppShell();
+            }
+            else
+            {
+                await DisplayAlert("Sign In Failed", message, "OK");
+            }
+        }
+        finally
+        {
+            SignInButton.IsEnabled = true;
+            SignInButton.Text = "Sign In";
+        }
     }
 
     private async void OnSignUpClicked(object sender, EventArgs e)
